@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Arduino Builds & Hardware Lab</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #00979D; /* Official Arduino Teal */
+      --accent-hover: #00b4bc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+    header h1 { font-size: 2.2rem; color: var(--accent); margin-bottom: 0.5rem; }
+    header p { color: var(--muted); max-width: 600px; margin: 0 auto; }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .card h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    .card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1rem; }
+    
+    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
+    .tag {
+      background: #0f172a;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-family: monospace;
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+
+    /* Modal for Build Details & Code */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 1.5rem;
+      overflow-y: auto;
+      z-index: 100;
+    }
+    .modal-content {
+      background: var(--card);
+      border: 1px solid var(--border);
+      max-width: 750px;
+      margin: 2rem auto;
+      padding: 2rem;
+      border-radius: 10px;
+      position: relative;
+    }
+    .close-btn {
+      position: absolute;
+      top: 1rem; right: 1.25rem;
+      background: none; border: none;
+      color: var(--muted); font-size: 1.75rem; cursor: pointer;
+    }
+    .close-btn:hover { color: #fff; }
+    .modal h3 { color: var(--accent); margin: 1.25rem 0 0.5rem; }
+    ul { margin-left: 1.25rem; color: var(--muted); }
+    pre {
+      background: #090d16;
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      color: #38bdf8;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    footer {
+      text-align: center;
+      margin-top: 3.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>⚡ My Arduino Hardware Lab</h1>
+    <p>Open-source microcontroller builds, wiring guides, sensor experiments, and C++ sketches.</p>
+  </header>
+
+  <main class="grid" id="project-grid">
+    <!-- Build 1 -->
+    <div class="card">
+      <div>
+        <h2>Smart Plant Moisture Monitor</h2>
+        <p>Automated soil sensor system with OLED readout and relay-controlled water pump.</p>
+        <div class="tags">
+          <span class="tag">Arduino Uno</span>
+          <span class="tag">SSD1306 OLED</span>
+          <span class="tag">5V Relay</span>
+        </div>
+      </div>
+      <button class="btn" onclick="openBuild(0)">View Wiring & Code</button>
+    </div>
+
+    <!-- Build 2 -->
+    <div class="card">
+      <div>
+        <h2>Ultrasonic Radar Scanner</h2>
+        <p>180-degree sweeping distance mapper using a micro servo and HC-SR04 sensor.</p>
+        <div class="tags">
+          <span class="tag">Arduino Nano</span>
+          <span class="tag">HC-SR04</span>
+          <span class="tag">SG90 Servo</span>
+        </div>
+      </div>
+      <button class="btn" onclick="openBuild(1)">View Wiring & Code</button>
+    </div>
+  </main>
+
+  <footer>
+    Built & hosted with GitHub Pages • <a href="https://github.com" style="color: var(--accent);">View My GitHub</a>
+  </footer>
+</div>
+
+<!-- Popup Modal -->
+<div class="modal" id="buildModal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal()">&times;</button>
+    <h2 id="m-title">Build Title</h2>
+    <h3>📦 Parts Used</h3>
+    <ul id="m-parts"></ul>
+    <h3>🔌 Pin Connections</h3>
+    <ul id="m-wiring"></ul>
+    <h3>💻 Arduino Sketch (.ino)</h3>
+    <pre><code id="m-code"></code></pre>
+  </div>
+</div>
+
+<script>
+  // ADD OR EDIT YOUR BUILDS HERE
+  const builds = [
+    {
+      title: "Smart Plant Moisture Monitor",
+      parts: ["Arduino Uno R3", "Capacitive Soil Moisture Sensor v1.2", "0.96\" I2C OLED Display", "5V Single Channel Relay"],
+      wiring: ["Sensor AOUT -> Pin A0", "OLED SDA -> Pin A4 | SCL -> Pin A5", "Relay IN -> Pin D7"],
+      code: `const int sensorPin = A0;\nconst int relayPin = 7;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(relayPin, OUTPUT);\n}\n\nvoid loop() {\n  int moisture = analogRead(sensorPin);\n  if (moisture > 600) {\n    digitalWrite(relayPin, HIGH); // Pump ON\n  } else {\n    digitalWrite(relayPin, LOW);  // Pump OFF\n  }\n  delay(1000);\n}`
+    },
+    {
+      title: "Ultrasonic Radar Scanner",
+      parts: ["Arduino Nano", "HC-SR04 Ultrasonic Sensor", "SG90 Micro Servo", "Jumper Wires"],
+      wiring: ["HC-SR04 Trig -> Pin D9 | Echo -> Pin D10", "Servo Signal -> Pin D11", "VCC -> 5V | GND -> GND"],
+      code: `#include <Servo.h>\nServo radarServo;\n\nvoid setup() {\n  radarServo.attach(11);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  for (int pos = 0; pos <= 180; pos += 5) {\n    radarServo.write(pos);\n    delay(50);\n  }\n}`
+    }
+  ];
+
+  function openBuild(index) {
+    const b = builds[index];
+    document.getElementById("m-title").innerText = b.title;
+    document.getElementById("m-parts").innerHTML = b.parts.map(p => `<li>${p}</li>`).join("");
+    document.getElementById("m-wiring").innerHTML = b.wiring.map(w => `<li>${w}</li>`).join("");
+    document.getElementById("m-code").innerText = b.code;
+    document.getElementById("buildModal").style.display = "block";
+  }
+
+  function closeModal() {
+    document.getElementById("buildModal").style.display = "none";
+  }
+</script>
+
+</body>
+</html>
