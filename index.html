@@ -1,212 +1,479 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Arduino Builds & Hardware Lab</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arduino Builds Lab — Custom Hardware & Sketches</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
+      --bg: #07090e;
+      --surface: #0e121b;
+      --surface-hover: #141926;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #00979D; /* Official Arduino Teal */
-      --accent-hover: #00b4bc;
+      --accent: #00e5ff;
+      --accent-glow: rgba(0, 229, 255, 0.2);
+      --teal: #00979d;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      font-family: 'DM Sans', sans-serif;
       line-height: 1.6;
-      padding: 2rem 1rem;
+      overflow-x: hidden;
     }
-    .container { max-width: 1000px; margin: 0 auto; }
-    header {
-      text-align: center;
-      padding-bottom: 2.5rem;
+
+    h1, h2, h3, .brand { font-family: 'Space Grotesk', sans-serif; }
+    em { font-style: normal; color: var(--accent); }
+
+    /* Subtle Background Grid */
+    .noise {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Navigation */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 2.5rem;
     }
-    header h1 { font-size: 2.2rem; color: var(--accent); margin-bottom: 0.5rem; }
-    header p { color: var(--muted); max-width: 600px; margin: 0 auto; }
-    
-    .grid {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .brand span span { color: var(--accent); }
+    .brand-mark {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .brand-mark i {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: block;
+    }
+    .nav-links { display: flex; gap: 1.75rem; align-items: center; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+
+    main { max-width: 1140px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* Hero Section */
+    .hero {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 3rem;
+      align-items: center;
+      padding: 5rem 0 4rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .eyebrow span {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 5vw, 3.8rem);
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 500px;
+      margin-bottom: 2rem;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .primary-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--accent);
+      color: #030712;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 0.9rem 1.6rem;
+      border-radius: 12px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .primary-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px var(--accent-glow);
+    }
+
+    /* CSS Microcontroller Board Graphic (Like Friend's Site) */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 360px;
+    }
+    .orbit {
+      position: absolute;
+      border: 1px dashed rgba(0, 229, 255, 0.25);
+      border-radius: 50%;
+      animation: spin 25s linear infinite;
+    }
+    .orbit-one { width: 320px; height: 320px; }
+    .orbit-two { width: 240px; height: 240px; animation-direction: reverse; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .board {
+      position: relative;
+      width: 210px;
+      height: 270px;
+      background: linear-gradient(145deg, #0d2b36, #09131c);
+      border: 2px solid var(--accent);
+      border-radius: 18px;
+      padding: 1.2rem;
+      box-shadow: 0 20px 50px rgba(0, 229, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 2;
+    }
+    .board-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+    }
+    .leds { display: flex; gap: 5px; }
+    .leds i {
+      width: 7px; height: 7px; border-radius: 50%; background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+    .leds i:nth-child(2) { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .leds i:nth-child(3) { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+
+    .chip {
+      align-self: center;
+      width: 84px; height: 84px;
+      background: #07090e;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      box-shadow: inset 0 0 15px rgba(0, 229, 255, 0.15);
+    }
+    .esp-chip {
+      align-self: center;
+      padding: 0.35rem 1rem;
+      background: #111827;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .spec-card {
+      position: absolute;
+      background: rgba(14, 18, 27, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 0.75rem 1.1rem;
+      border-radius: 12px;
+      z-index: 3;
+    }
+    .spec-card span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .spec-card strong { font-family: 'Space Grotesk', sans-serif; color: var(--accent); font-size: 0.95rem; }
+    .spec-card-top { top: 20px; right: 10px; }
+    .spec-card-bottom { bottom: 20px; left: 10px; }
+
+    /* 3-Column Feature Highlights */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin: 3rem 0 5rem;
+    }
+    .features article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      border-radius: 16px;
+      transition: border-color 0.2s;
+    }
+    .features article:hover { border-color: var(--accent); }
+    .feature-number {
+      font-family: 'Space Grotesk', sans-serif;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+    .features h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+    .features p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Builds Showcase Grid */
+    .builds-section { margin: 4rem 0; }
+    .section-header { margin-bottom: 2.5rem; }
+    .section-header h2 { font-size: 2.2rem; }
+
+    .builds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
       gap: 1.5rem;
     }
-    .card {
-      background: var(--card);
+    .build-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.5rem;
+      border-radius: 18px;
+      padding: 1.75rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       transition: transform 0.2s, border-color 0.2s;
     }
-    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
-    .card h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
-    .card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1rem; }
-    
-    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
+    .build-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .build-card h3 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+    .build-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
     .tag {
-      background: #0f172a;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      font-size: 0.75rem;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
       font-family: monospace;
+      font-size: 0.78rem;
+      background: rgba(0, 229, 255, 0.08);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
     }
-    .btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 0.65rem 1rem;
-      border-radius: 6px;
+    .download-button {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.85rem 1.2rem;
+      border-radius: 12px;
       cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
       font-weight: 600;
-      text-align: center;
-      transition: background 0.2s;
+      transition: background 0.2s, border-color 0.2s;
     }
-    .btn:hover { background: var(--accent-hover); }
+    .download-button:hover {
+      background: var(--accent);
+      color: #030712;
+      border-color: var(--accent);
+    }
 
-    /* Modal for Build Details & Code */
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.8);
-      padding: 1.5rem;
-      overflow-y: auto;
-      z-index: 100;
-    }
-    .modal-content {
-      background: var(--card);
+    /* Popup Dialog for Code & Wiring */
+    dialog {
+      margin: auto;
+      background: var(--surface);
+      color: var(--text);
       border: 1px solid var(--border);
-      max-width: 750px;
-      margin: 2rem auto;
+      border-radius: 18px;
       padding: 2rem;
-      border-radius: 10px;
-      position: relative;
+      max-width: 720px;
+      width: 92%;
     }
-    .close-btn {
-      position: absolute;
-      top: 1rem; right: 1.25rem;
-      background: none; border: none;
-      color: var(--muted); font-size: 1.75rem; cursor: pointer;
-    }
-    .close-btn:hover { color: #fff; }
-    .modal h3 { color: var(--accent); margin: 1.25rem 0 0.5rem; }
-    ul { margin-left: 1.25rem; color: var(--muted); }
-    pre {
-      background: #090d16;
-      border: 1px solid var(--border);
-      padding: 1rem;
-      border-radius: 6px;
-      overflow-x: auto;
-      color: #38bdf8;
-      font-size: 0.85rem;
-      margin-top: 0.5rem;
-    }
-    footer {
-      text-align: center;
-      margin-top: 3.5rem;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-  </style>
-</head>
-<body>
+    dialog::backdrop { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px); }
+    .dialog-close {
+      float: right;
+background: none;
+border: none;
+color: var(--muted);
+font-size: 1.75rem;
+cursor: pointer;
+}
+dialog h2 { margin-bottom: 0.5rem; }
+dialog h3 { color: var(--accent); font-size: 1.05rem; margin: 1.25rem 0 0.5rem; }
+dialog ul { margin-left: 1.25rem; color: var(--muted); }
+pre {
+background: #05070b;
+border: 1px solid var(--border);
+padding: 1rem;
+border-radius: 10px;
+overflow-x: auto;
+color: var(--accent);
+font-size: 0.85rem;
+margin-top: 0.5rem;
+}
+footer {
+max-width: 1140px;
+margin: 4rem auto 0;
+padding: 2rem 1.5rem;
+border-top: 1px solid var(--border);
+display: flex;
+justify-content: space-between;
+align-items: center;
+color: var(--muted);
+font-size: 0.9rem;
+}
+@media (max-width: 820px) {
+.hero { grid-template-columns: 1fr; text-align: center; }
+.hero p { margin: 0 auto 2rem; }
+.hero-actions { justify-content: center; }
+.nav-links { display: none; }
+}
 
-<div class="container">
-  <header>
-    <h1>⚡ My Arduino Hardware Lab</h1>
-    <p>Open-source microcontroller builds, wiring guides, sensor experiments, and C++ sketches.</p>
-  </header>
 
-  <main class="grid" id="project-grid">
-    <!-- Build 1 -->
-    <div class="card">
-      <div>
-        <h2>Smart Plant Moisture Monitor</h2>
-        <p>Automated soil sensor system with OLED readout and relay-controlled water pump.</p>
-        <div class="tags">
-          <span class="tag">Arduino Uno</span>
-          <span class="tag">SSD1306 OLED</span>
-          <span class="tag">5V Relay</span>
-        </div>
-      </div>
-      <button class="btn" onclick="openBuild(0)">View Wiring & Code</button>
-    </div>
 
-    <!-- Build 2 -->
-    <div class="card">
-      <div>
-        <h2>Ultrasonic Radar Scanner</h2>
-        <p>180-degree sweeping distance mapper using a micro servo and HC-SR04 sensor.</p>
-        <div class="tags">
-          <span class="tag">Arduino Nano</span>
-          <span class="tag">HC-SR04</span>
-          <span class="tag">SG90 Servo</span>
-        </div>
-      </div>
-      <button class="btn" onclick="openBuild(1)">View Wiring & Code</button>
-    </div>
-  </main>
 
-  <footer>
-    Built & hosted with GitHub Pages • <a href="https://github.com" style="color: var(--accent);">View My GitHub</a>
-  </footer>
-</div>
+ArduinoLab
 
-<!-- Popup Modal -->
-<div class="modal" id="buildModal">
-  <div class="modal-content">
-    <button class="close-btn" onclick="closeModal()">&times;</button>
-    <h2 id="m-title">Build Title</h2>
-    <h3>📦 Parts Used</h3>
-    <ul id="m-parts"></ul>
-    <h3>🔌 Pin Connections</h3>
-    <ul id="m-wiring"></ul>
-    <h3>💻 Arduino Sketch (.ino)</h3>
-    <pre><code id="m-code"></code></pre>
-  </div>
-</div>
 
-<script>
-  // ADD OR EDIT YOUR BUILDS HERE
-  const builds = [
-    {
-      title: "Smart Plant Moisture Monitor",
-      parts: ["Arduino Uno R3", "Capacitive Soil Moisture Sensor v1.2", "0.96\" I2C OLED Display", "5V Single Channel Relay"],
-      wiring: ["Sensor AOUT -> Pin A0", "OLED SDA -> Pin A4 | SCL -> Pin A5", "Relay IN -> Pin D7"],
-      code: `const int sensorPin = A0;\nconst int relayPin = 7;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(relayPin, OUTPUT);\n}\n\nvoid loop() {\n  int moisture = analogRead(sensorPin);\n  if (moisture > 600) {\n    digitalWrite(relayPin, HIGH); // Pump ON\n  } else {\n    digitalWrite(relayPin, LOW);  // Pump OFF\n  }\n  delay(1000);\n}`
-    },
-    {
-      title: "Ultrasonic Radar Scanner",
-      parts: ["Arduino Nano", "HC-SR04 Ultrasonic Sensor", "SG90 Micro Servo", "Jumper Wires"],
-      wiring: ["HC-SR04 Trig -> Pin D9 | Echo -> Pin D10", "Servo Signal -> Pin D11", "VCC -> 5V | GND -> GND"],
-      code: `#include <Servo.h>\nServo radarServo;\n\nvoid setup() {\n  radarServo.attach(11);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  for (int pos = 0; pos <= 180; pos += 5) {\n    radarServo.write(pos);\n    delay(50);\n  }\n}`
-    }
-  ];
+Highlights
+My Builds
 
-  function openBuild(index) {
-    const b = builds[index];
-    document.getElementById("m-title").innerText = b.title;
-    document.getElementById("m-parts").innerHTML = b.parts.map(p => `<li>${p}</li>`).join("");
-    document.getElementById("m-wiring").innerHTML = b.wiring.map(w => `<li>${w}</li>`).join("");
-    document.getElementById("m-code").innerText = b.code;
-    document.getElementById("buildModal").style.display = "block";
-  }
 
-  function closeModal() {
-    document.getElementById("buildModal").style.display = "none";
-  }
-</script>
 
-</body>
-</html>
+Hallo-012
+
+ Hardware & Embedded Systems
+Custom builds
+powered by
+Arduino.
+Explore my personal hardware projects, wiring schematics, custom calculators, and open-source .ino sketches.
+Explore My Builds
+↗
+
+
+ARDUINO LAB
+
+
+ATMEGA
+328P / 2560
+C++ / .INO
+
+
+Platform
+Open Hardware
+
+
+Status
+Building Live
+
+01
+Clean Wiring
+Clear pinout tables and component lists so anyone can rebuild the circuit on a breadboard.
+02
+Tested Sketches
+Ready-to-flash C++ Arduino code tested directly on real microcontrollers and sensors.
+03
+Custom Systems
+From handheld Arduino calculators to sensor monitors and embedded interfaces.
+ Project Archive
+Latest Arduino Builds.
+Arduino Keypad Calculator
+A standalone pocket calculator built with a 4x4 matrix keypad and 16x2 I2C LCD display.
+Arduino Uno
+4x4 Keypad
+16x2 LCD
+
+
+
+View Wiring & Code
+↗
+
+Ultrasonic Radar Scanner
+180-degree sweeping distance detector using an HC-SR04 sensor and micro servo motor.
+Arduino Nano
+HC-SR04
+SG90 Servo
+
+
+
+View Wiring & Code
+↗
+
+
+
+
+ArduinoLab
+© 2026 Hallo-012 • Hosted on GitHub Pages
+×
+Build Title
+📦 Components Used
+🔌 Pin Connections
+💻 Arduino Sketch (.ino)
+
+const builds = [
+{
+title: "Arduino Keypad Calculator",
+parts: ["Arduino Uno R3", "4x4 Matrix Membrane Keypad", "16x2 LCD with I2C Module", "Jumper Wires"],
+wiring: ["LCD SDA -> A4 | SCL -> A5 | VCC -> 5V | GND -> GND", "Keypad Rows -> Pins D9, D8, D7, D6", "Keypad Cols -> Pins D5, D4, D3, D2"],
+code: // Paste your Arduino Calculator .ino sketch here!\nvoid setup() {\n  Serial.begin(9600);\n}\nvoid loop() {\n}
+},
+{
+title: "Ultrasonic Radar Scanner",
+parts: ["Arduino Nano", "HC-SR04 Ultrasonic Sensor", "SG90 Micro Servo", "Breadboard & Wires"],
+wiring: ["HC-SR04 Trig -> D9 | Echo -> D10", "Servo Signal -> D11", "VCC -> 5V | GND -> GND"],
+code: #include <Servo.h>\nServo radarServo;\n\nvoid setup() {\n  radarServo.attach(11);\n}\n\nvoid loop() {\n  for (int pos = 0; pos <= 180; pos += 5) {\n    radarServo.write(pos);\n    delay(40);\n  }\n}
+}
+];
+function openBuild(index) {
+const b = builds[index];
+document.getElementById("m-title").innerText = b.title;
+document.getElementById("m-parts").innerHTML = b.parts.map(p => <li>${p}</li>).join("");
+document.getElementById("m-wiring").innerHTML = b.wiring.map(w => <li>${w}</li>).join("");
+document.getElementById("m-code").innerText = b.code;
+document.getElementById("buildDialog").showModal();
+}
